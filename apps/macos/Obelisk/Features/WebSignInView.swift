@@ -50,7 +50,7 @@ struct WebSignInView<Store: WebStorefront>: View {
                         .font(.system(size: 13, weight: .semibold))
                         .frame(maxWidth: .infinity)
                 }
-                .obeliskButtonStyle(.glassProminent)
+                .obeliskGlassButton(prominent: true)
                 .controlSize(.extraLarge)
                 if model.canRetryRestore {
                     Button(action: model.retryRestore) {
@@ -58,7 +58,7 @@ struct WebSignInView<Store: WebStorefront>: View {
                             .font(.system(size: 13, weight: .medium))
                             .frame(maxWidth: .infinity)
                     }
-                    .obeliskButtonStyle(.glass)
+                    .obeliskGlassButton()
                     .controlSize(.extraLarge)
                 }
             }

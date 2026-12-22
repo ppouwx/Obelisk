@@ -3,6 +3,7 @@ set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-15.0}"
 export CARGO_TARGET_DIR="$PROJECT_ROOT/target"
 CONFIGURATION="${CONFIGURATION:-Debug}"
 case "$CONFIGURATION" in

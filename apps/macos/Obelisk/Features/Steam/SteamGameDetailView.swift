@@ -30,7 +30,7 @@ struct SteamGameDetailView: View {
                 HStack {
                     Text(L10n.message(error)).font(.system(size: 12)).foregroundStyle(.secondary)
                     Button(L10n.string("ui.common.retry"), action: model.reloadDetails)
-                        .obeliskButtonStyle(.glass)
+                        .obeliskGlassButton()
                         .controlSize(.small)
                 }
             }

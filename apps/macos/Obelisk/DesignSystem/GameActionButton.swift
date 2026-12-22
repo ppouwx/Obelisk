@@ -180,7 +180,7 @@ private struct GameActionCapsule: ViewModifier {
         if reduceTransparency {
             capsule
         } else {
-            capsule.glassEffect(.regular.interactive(enabled), in: .capsule)
+            capsule.obeliskGlassEffect(interactive: enabled, in: Capsule())
         }
     }
 }

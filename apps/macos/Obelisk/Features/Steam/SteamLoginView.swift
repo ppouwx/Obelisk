@@ -70,7 +70,7 @@ struct SteamLoginView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .frame(maxWidth: .infinity)
             }
-            .obeliskButtonStyle(.glassProminent)
+            .obeliskGlassButton(prominent: true)
             .controlSize(.extraLarge)
             .disabled(account.trimmingCharacters(in: .whitespaces).isEmpty || password.isEmpty || model.isSubmittingCredentials)
             Link(L10n.string("ui.steam.sign_in_help"), destination: URL(string: "https://help.steampowered.com/\(L10n.languageCode)/wizard/HelpWithLogin")!)
@@ -99,7 +99,7 @@ struct SteamLoginView: View {
                 Text(L10n.message(error))
                     .font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button(L10n.string("ui.steam.qr_refresh"), systemImage: "arrow.clockwise", action: model.beginQR)
-                    .obeliskButtonStyle(.glass)
+                    .obeliskGlassButton()
             } else {
                 Text(model.challenge?.remoteInteraction == true ? L10n.string("ui.steam.qr_confirm") : L10n.string("ui.steam.qr_instructions"))
                     .font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -162,7 +162,7 @@ struct SteamLoginView: View {
                             .font(.system(size: 13, weight: .semibold))
                             .frame(width: 196)
                     }
-                    .obeliskButtonStyle(.glassProminent)
+                    .obeliskGlassButton(prominent: true)
                     .controlSize(.extraLarge)
                     .disabled(guardCode.trimmingCharacters(in: .whitespacesAndNewlines).count != 5 || model.isSubmittingGuard)
                 } else {

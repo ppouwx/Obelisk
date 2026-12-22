@@ -190,7 +190,7 @@ struct StorefrontLibraryPage<Model: LibraryStorefront, HeroArtwork: View, HeroLo
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                     Button(L10n.string("ui.common.retry"), action: model.refresh)
-                        .obeliskButtonStyle(.glass)
+                        .obeliskGlassButton()
                         .controlSize(.small)
                         .disabled(model.isLoadingGames || library.pendingMetadata != nil)
                 }

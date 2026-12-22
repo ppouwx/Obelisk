@@ -2,6 +2,7 @@
 set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-15.0}"
 if [[ "$(uname -m)" != arm64 ]]; then
     echo "The native Steam engine integration currently requires Apple silicon." >&2
     exit 1
@@ -32,9 +33,10 @@ cp "$INTEL_BUILD/obelisk-steam-sdk" "$DESTINATION/obelisk-steam-sdk-x86_64"
 ADAPTER="$DESTINATION/libobelisk_steam_discovery_adapter.dylib"
 /usr/bin/lipo -create "$ARM_BUILD/libobelisk_steam_discovery_adapter.dylib" \
     "$INTEL_BUILD/libobelisk_steam_discovery_adapter.dylib" -output "$ADAPTER"
-IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:?A stable Apple signing identity is required}"
-# Notarization needs a secure timestamp; Debug skips the round trip to Apple.
-if [[ "${CONFIGURATION:-Debug}" == Release ]]; then TIMESTAMP=--timestamp; else TIMESTAMP=--timestamp=none; fi
+IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:-}"
+[[ -n "$IDENTITY" ]] || IDENTITY="-"
+# Notarization needs a secure timestamp; ad-hoc and Debug skip the round trip to Apple.
+if [[ "${CONFIGURATION:-Debug}" == Release && "$IDENTITY" != "-" ]]; then TIMESTAMP=--timestamp; else TIMESTAMP=--timestamp=none; fi
 /usr/bin/codesign --force --sign "$IDENTITY" "$TIMESTAMP" --options runtime \
     --identifier com.zagrios.obelisk.steam-host \
     --entitlements "$PROJECT_ROOT/packaging/steam-host.entitlements" "$DESTINATION/obelisk-steam-host"
@@ -53,7 +55,7 @@ ROSETTA_APP="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers/Obelisk Rosetta.app
 mkdir -p "$ROSETTA_BUILD" "$ROSETTA_APP/Contents/MacOS"
 ROSETTA_EXECUTABLE="$ROSETTA_BUILD/ObeliskRosetta"
 SDK_PATH="$(xcrun --sdk macosx --show-sdk-path)"
-MINIMUM_MACOS="${MACOSX_DEPLOYMENT_TARGET:-26.4}"
+MINIMUM_MACOS="${MACOSX_DEPLOYMENT_TARGET:-15.0}"
 BUILD_SETTINGS="$SDK_PATH|$MINIMUM_MACOS"
 PREVIOUS_SETTINGS="$(cat "$ROSETTA_BUILD/settings" 2>/dev/null || true)"
 if [[ ! -f "$ROSETTA_EXECUTABLE" \

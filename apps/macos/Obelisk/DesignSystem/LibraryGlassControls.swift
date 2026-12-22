@@ -27,7 +27,7 @@ struct LibraryGlassBar<Leading: View>: View {
     }
 
     var body: some View {
-        GlassEffectContainer(spacing: 6) {
+        ObeliskGlassContainer(spacing: 6) {
             HStack(spacing: 10) {
                 if let game {
                     // Back to the library, also with Command-[.

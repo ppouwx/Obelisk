@@ -141,7 +141,7 @@ private struct LibraryCardBar: View {
         .padding(.vertical, 6)
         // Clear glass, as the Dock's, lets the cover show through; the light
         // text and its shadow keep the title legible over any artwork.
-        .glassEffect(.clear, in: .rect(cornerRadius: cornerRadius, style: .continuous))
+        .obeliskGlassEffect(clear: true, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .environment(\.colorScheme, .dark)
     }
 }
@@ -210,7 +210,7 @@ private struct LibraryCardButton: View {
                         .fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
                         .opacity(0.75)
                 }
-                .glassEffect(.regular.interactive(), in: .circle)
+                .obeliskGlassEffect(interactive: true, in: Circle())
                 .contentShape(.circle)
         }
         .obeliskButtonStyle(.plain)
@@ -258,7 +258,7 @@ struct LibraryCardBadge: View {
     var body: some View {
         LibrarySectionMark(section: section, size: 12)
             .frame(width: 26, height: 26)
-            .glassEffect(.regular, in: .circle)
+            .obeliskGlassEffect(in: Circle())
             .environment(\.colorScheme, .dark)
             .accessibilityHidden(true)
             .allowsHitTesting(false)
@@ -299,7 +299,7 @@ private struct LibraryCardBuild: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 9)
             .frame(height: 26)
-            .glassEffect(.regular, in: .capsule)
+            .obeliskGlassEffect(in: Capsule())
             .environment(\.colorScheme, .dark)
             .accessibilityHidden(true)
             .allowsHitTesting(false)

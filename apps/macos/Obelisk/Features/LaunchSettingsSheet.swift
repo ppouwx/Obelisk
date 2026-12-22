@@ -523,14 +523,16 @@ struct LaunchSettingsSheet: View {
 
     static func name(of graphics: LaunchGraphics) -> String {
         switch graphics {
-        case .d3dMetal: L10n.string("ui.launch_settings.graphics.d3dmetal")
+        case .d3dMetal: "D3DMetal 4.0"
+        case .d3dMetal3: "D3DMetal 3.0"
         case .dxmt: L10n.string("ui.launch_settings.graphics.dxmt")
         }
     }
 
     static func detail(of graphics: LaunchGraphics) -> String {
         switch graphics {
-        case .d3dMetal: L10n.string("ui.launch_settings.graphics.d3dmetal_detail")
+        case .d3dMetal: L10n.string("ui.launch_settings.graphics.d3dmetal_detail") + " (GPTK 4.0)"
+        case .d3dMetal3: L10n.string("ui.launch_settings.graphics.d3dmetal_detail") + " (GPTK 3.0 — macOS 15)"
         case .dxmt: L10n.string("ui.launch_settings.graphics.dxmt_detail")
         }
     }
@@ -627,15 +629,25 @@ private struct RenderPercentSlider: View {
         let position = Binding<Double>(get: { Double(percent) }, set: { move(to: UInt32($0.rounded())) })
         let range = Double(lowest)...Double(RenderPercent.native)
         HStack(spacing: 12) {
-            Slider(value: position,
-                   in: range,
-                   label: { Text(title) },
-                   ticks: {
-                       SliderTickContentForEach(Self.ticks, id: \.self) { stop in SliderTick(stop) }
-                   },
-                   onEditingChanged: { editing in
-                       if editing { model.holdRenderPercent() } else { model.letGoOfRenderPercent() }
-                   })
+            Group {
+                if #available(macOS 26, *) {
+                    Slider(value: position,
+                           in: range,
+                           label: { Text(title) },
+                           ticks: {
+                               SliderTickContentForEach(Self.ticks, id: \.self) { stop in SliderTick(stop) }
+                           },
+                           onEditingChanged: { editing in
+                               if editing { model.holdRenderPercent() } else { model.letGoOfRenderPercent() }
+                           })
+                } else {
+                    Slider(value: position,
+                           in: range,
+                           onEditingChanged: { editing in
+                               if editing { model.holdRenderPercent() } else { model.letGoOfRenderPercent() }
+                           })
+                }
+            }
                 .labelsHidden()
                 .accessibilityLabel(title)
                 .accessibilityValue(value)

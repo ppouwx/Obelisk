@@ -47,7 +47,7 @@ extension WebSignInStore {
     @MainActor func forgetSite(of slot: AccountSlot, then done: @escaping @MainActor @Sendable () -> Void = {}) {
         guard let site = site(of: slot) else { return done() }
         site.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast,
-                        completionHandler: done)
+                        completionHandler: { Task { @MainActor in done() } })
     }
 
     /// Empties the site of a slot that went, then removes it: the original

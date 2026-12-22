@@ -75,7 +75,7 @@ struct SignInProgress: View {
                 .multilineTextAlignment(.center)
             if let cancel {
                 Button(L10n.string("ui.common.cancel"), action: cancel)
-                    .obeliskButtonStyle(.glass)
+                    .obeliskGlassButton()
                     .controlSize(.large)
             }
         }
@@ -115,7 +115,7 @@ struct StorefrontPanelGlass: ViewModifier {
                     .overlay { shape.strokeBorder(.primary.opacity(0.1), lineWidth: 0.75) }
             }
         } else {
-            content.glassEffect(.regular.tint(tint), in: shape)
+            content.obeliskGlassEffect(tint: tint, in: shape)
         }
     }
 }

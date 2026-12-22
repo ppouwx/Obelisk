@@ -482,7 +482,7 @@ private struct ChatInviteButtonStyle: ButtonStyle {
                 .overlay { if isFocused { Capsule().strokeBorder(.white.opacity(0.8), lineWidth: 2) } }
             Group {
                 if reduceTransparency { label }
-                else { label.glassEffect(.regular.interactive(isEnabled), in: .capsule) }
+                else { label.obeliskGlassEffect(interactive: isEnabled, in: Capsule()) }
             }
             .contentShape(.capsule)
             .onHover { isHovered = $0 }

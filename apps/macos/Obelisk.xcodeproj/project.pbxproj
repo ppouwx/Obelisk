@@ -80,6 +80,7 @@
 		7A65A948ACCB6685A0BA00A4 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A9D5D2D4BBF0AD6BA1087F /* LocalizationTests.swift */; };
 		7C165285457F3900CE588BD4 /* GamesFolderModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFF31ECAA1C46BF665BF6888 /* GamesFolderModelTests.swift */; };
 		7D62B6B1DD86C8784CD942FB /* AddProgramSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAF1B2AD81CDCFF41B00356 /* AddProgramSheet.swift */; };
+		80780B72ACBEE8C64C0021E8 /* MacOS15Compatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA1601A53F5579721FE5E8EF /* MacOS15Compatibility.swift */; };
 		82E15F3C59434AE112FAB1C1 /* CompatibilityRatingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91D91908AE463F0FD6D0A7D8 /* CompatibilityRatingsTests.swift */; };
 		8438FCE1DB21CB76FE81BA19 /* SupportModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2182A659693F0D9BE3426E5A /* SupportModel.swift */; };
 		8448D779F833EB8A9FBFCAC6 /* FakeInstallations.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAB2A93A1E1E6028B8B03C93 /* FakeInstallations.swift */; };
@@ -331,6 +332,7 @@
 		B72284AA1B4CA71F77B3CBFB /* XboxKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XboxKeychain.swift; sourceTree = "<group>"; };
 		B7891305D845C14B9B2B30F2 /* GogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GogView.swift; sourceTree = "<group>"; };
 		B875BB705BE7D72E110B10F3 /* AddedProgramsModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddedProgramsModelTests.swift; sourceTree = "<group>"; };
+		BA1601A53F5579721FE5E8EF /* MacOS15Compatibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacOS15Compatibility.swift; sourceTree = "<group>"; };
 		BAD5AF6789B146C00B82131E /* ObeliskBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObeliskBridge.swift; sourceTree = "<group>"; };
 		BAD9C2A5BE6895E16311595E /* FriendsPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsPresentationTests.swift; sourceTree = "<group>"; };
 		BBB7F9CA7F940C0DBF11C4EA /* CachedArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedArtwork.swift; sourceTree = "<group>"; };
@@ -754,6 +756,7 @@
 				326E2EE0F9EE977FFCC00FFE /* LibraryGlassControls.swift */,
 				0FDED2B2372EFFDD897E0FC3 /* LibraryHero.swift */,
 				65D7B961D611935E491DAAB4 /* LibraryTile.swift */,
+				BA1601A53F5579721FE5E8EF /* MacOS15Compatibility.swift */,
 				C9C5FB359C495A6AE2FBC0B2 /* MarkdownText.swift */,
 				E2208172344FAB91466C172E /* ObeliskCards.swift */,
 				D5271F60D2C7C0F3C9E5EF44 /* ObeliskSheet.swift */,
@@ -830,7 +833,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					50AF73EAC8BBD45BCA244207 = {
 						ProvisioningStyle = Manual;
@@ -852,6 +855,7 @@
 				it,
 				ja,
 				"pt-BR",
+				ru,
 				"zh-Hans",
 			);
 			mainGroup = 20610606F53C93E9CC4EE829;
@@ -1084,6 +1088,7 @@
 				C30672EF4297252D52DBD1A4 /* LibrarySection.swift in Sources */,
 				2D9F4C074E2AD68BB3D5FE19 /* LibraryTile.swift in Sources */,
 				A487C8A3BA5C374821B9ACFE /* MacHardware.swift in Sources */,
+				80780B72ACBEE8C64C0021E8 /* MacOS15Compatibility.swift in Sources */,
 				88BC05B9F0A049AA41CD7719 /* MarkdownText.swift in Sources */,
 				D8BD905FF798431822DA706E /* NetworkPath.swift in Sources */,
 				E8B9DF1A5C3098A3F2C6719C /* ObeliskApp.swift in Sources */,
@@ -1246,7 +1251,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.4;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1349,7 +1354,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.4;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

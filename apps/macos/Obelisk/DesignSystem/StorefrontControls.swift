@@ -148,7 +148,7 @@ struct StorefrontControlGlass: ViewModifier {
                     .overlay { outline }
             }
         } else {
-            content.glassEffect(interactive ? .regular.interactive() : .regular, in: Capsule())
+            content.obeliskGlassEffect(interactive: interactive, in: Capsule())
         }
     }
 

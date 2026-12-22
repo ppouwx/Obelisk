@@ -120,7 +120,7 @@ struct GameVersionsSheet: View {
                 .padding(.bottom, 18)
             if both {
                 Picker(L10n.string("ui.game.build"), selection: Binding(
-                    get: { model.platform }, set: model.selectPlatform
+                    get: { model.platform }, set: { model.selectPlatform($0) }
                 )) {
                     Text(GamePlatform.mac.name).tag(GamePlatform.mac)
                     Text(GamePlatform.windows.name).tag(GamePlatform.windows)
@@ -506,7 +506,7 @@ struct GameVersionBadge: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(.black.opacity(0.45), in: .capsule)
-        .glassEffect(.regular, in: .capsule)
+        .obeliskGlassEffect(in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(version.isCurrent ? version.title : L10n.string("ui.game.version_shown", version.title))
     }

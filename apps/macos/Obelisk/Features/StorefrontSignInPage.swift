@@ -66,7 +66,7 @@ struct SignInPage<Content: View>: View {
         }
         .background {
             CoverWallBackdrop(section: section)
-                .backgroundExtensionEffect()
+                .obeliskBackgroundExtension()
                 .ignoresSafeArea()
         }
         .overlay(alignment: .top) {
@@ -262,10 +262,11 @@ private final class CoverWallView: NSView {
         // The window's corners on the leaning plane, then on the tilted wall,
         // from the plane's center with the y axis up. The far corners lie
         // well beyond the window: the plane recedes toward a horizon above it.
-        let corners = [(-1.0, -1.0), (1, -1), (-1, 1), (1, 1)].map { sx, sy in
+        let corners: [CGPoint] = [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)].map { (sx: CGFloat, sy: CGFloat) -> CGPoint in
             let screen = CGPoint(x: sx * size.width / 2, y: sy * size.height / 2)
-            let y = screen.y * (1 - approach / distance) / (cos(pitch) - screen.y * sin(pitch) / distance)
-            let x = screen.x * (1 + (y * sin(pitch) - approach) / distance)
+            let denom: CGFloat = cos(pitch) - screen.y * sin(pitch) / distance
+            let y: CGFloat = screen.y * (1 - approach / distance) / denom
+            let x: CGFloat = screen.x * (1 + (y * sin(pitch) - approach) / distance)
             return CGPoint(x: x * cos(tilt) - y * sin(tilt), y: x * sin(tilt) + y * cos(tilt))
         }
         let reach = CGSize(width: corners.map { abs($0.x) }.max() ?? 0, height: corners.map { abs($0.y) }.max() ?? 0)
@@ -307,7 +308,7 @@ private final class CoverWallView: NSView {
             layer.contents = contents
             layer.contentsScale = scale
             // Mipmaps keep the far, tiny covers from shimmering as they move.
-            layer.minificationFilter = .trilinear
+            layer.minificationFilter = CALayerContentsFilter.trilinear
             layer.frame = CGRect(x: CGFloat(index % columns) * tile.width, y: CGFloat(index / columns) * tile.height,
                                  width: tile.width, height: tile.height)
         }

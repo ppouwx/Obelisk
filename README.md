@@ -2,11 +2,72 @@
 
 <div align="center">
   <img src="assets/readme/icon.png" alt="Obelisk icon" width="200" height="200">
-  <h1>Obelisk</h1>
+  <h1>Obelisk — macOS 15 Sequoia Port</h1>
   <p>
-    One launcher for every store.<br>
-    Download, update and play your games from one app.
+    Community fork porting <b>Obelisk</b> and its <b>Voile + voile-lkd</b> Linux anti-cheat engine from macOS 26.4+ down to <b>macOS 15.0+ (Sequoia)</b> on Apple Silicon.<br>
+    Порт <b>Obelisk</b> (включая Linux-движок <code>voile-lkd</code> для античитов и Xbox) на <b>macOS 15 Sequoia</b> для Mac на Apple Silicon (включая модели с 8 ГБ RAM).
   </p>
+  <p>
+    <a href="https://github.com/ppouwx/Obelisk/releases/latest"><b>Download Obelisk.app (macOS 15+)</b></a>
+    ·
+    <a href="https://github.com/ppouwx/Obelisk/commits/macos15-port"><b>Commits</b></a>
+    ·
+    <a href="https://github.com/ppouwx/Voile/tree/macos15-port"><b>Voile macOS 15 Fork</b></a>
+    ·
+    <a href="https://github.com/Zagrios/Obelisk">Upstream Obelisk</a>
+  </p>
+  <p>
+    <a href="https://github.com/ppouwx/Obelisk/releases/latest"><img src="https://img.shields.io/github/v/release/ppouwx/Obelisk?style=for-the-badge&label=release" alt="Latest release"></a>
+    <img src="https://img.shields.io/badge/macOS-15.0%2B%20Sequoia-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15.0 or later">
+    <img src="https://img.shields.io/badge/Apple%20silicon-only-000000?style=for-the-badge" alt="Apple silicon only">
+    <img src="https://img.shields.io/badge/voile--lkd-EAC%20working-2ea44f?style=for-the-badge" alt="voile-lkd EAC working">
+  </p>
+</div>
+
+---
+
+## What Changed & How It Works (macOS 15 Port)
+
+### 1. Fixing `voile-lkd` (Linux Anti-Cheat Engine) on macOS 15 — `MallocNanoZone=0`
+Upstream Obelisk/Voile targets macOS 26.4+, and launching `voile-lkd` (`fexdarwin-run` + Linux Wine) on macOS 15 immediately crashes with `SIGSYS` (`Bad system call`, exit 159).
+
+**Root cause:** On macOS 15 Sequoia, `libmalloc` maps its Nano allocator zone at `0x6000_0000_0000..0x6000_2000_0000` (96 TiB). `fexdarwin` scans upwards for a contiguous guest VA range, pushing `guest_window_base` past `0x6000_2000_0000` and shrinking the guest window from 127 TiB down to ~32 TiB. That forces Wine's `ntdll.so` below `0x7001_0000_0000` (outside Wine's `PR_SET_SYSCALL_USER_DISPATCH` exempt range), causing `SIGSYS`.
+
+**Fix:** Exporting `MallocNanoZone=0` in `launch.sh` and `linux_engine.rs` removes the `0x6000_0000_0000` mapping on macOS 15, restoring the full 127 TiB guest address space identically to macOS 26+. Everything (`fexdarwin-run`, FEXCore, `wsd`, `obelisk-input`, Neptune `virgl_render_server`, DXMT, D3DMetal 3.0/4.0, 64/32-bit Linux Wine, Easy Anti-Cheat — e.g. Dead by Daylight) works natively on macOS 15.6.
+
+### 2. macOS 15 SwiftUI Compatibility
+- Wrapped all macOS 26 Liquid Glass APIs (`GlassEffectContainer`, `.glassEffect`, `.backgroundExtensionEffect`, `.glass`/`.glassProminent` button styles) and `SliderTick` behind `#available(macOS 26, *)` with clean native `.ultraThinMaterial` / `.bordered` fallbacks (`MacOS15Compatibility.swift`).
+- Lowered deployment target across Swift, Rust (`obelisk-bridge`, `game-runtime`), Steam native helpers, and Voile to **`macOS 15.0`**.
+
+### 3. Selectable D3DMetal 3.0 (GPTK 3.0) + D3DMetal 4.0 + DXMT
+- Added **`D3DMetal 3.0`** (GPTK 3.0-3, native macOS 15 compatibility) alongside **`D3DMetal 4.0`** and **`DXMT`** in Launch Settings for both **Wine macOS (Rosetta)** and **Wine Linux (`voile-lkd`)**.
+- Built and bundled a self-contained macOS 15 **Voile** runtime (`Contents/Resources/Voile`) including **Xbox `xgameruntime.dll`/`.so`** in both engines, with upstream macOS 26 auto-updates disabled so the macOS 15 runtime is never overwritten.
+
+### 4. Full Russian Localization (`ru`) + UI Polish
+- Added complete Russian UI translation (**1142 strings** + plural rules + `Flag-ru` asset).
+- Hidden raw storefront build version subtitle under the Launch button.
+
+### 5. Verified Test Matrix on macOS 15.6 (Apple M1)
+| Engine | Graphics Backend | D3D11 | D3D12 | Status |
+|---|---|---|---|---|
+| **Wine macOS (Rosetta)** | DXMT / D3DMetal 3.0 / D3DMetal 4.0 | 120 frames OK | D3D12 + NGX OK | Working |
+| **Wine Linux (`voile-lkd`)** | Neptune + DXMT / D3DMetal 3.0 / D3DMetal 4.0 | 120 frames @ 60 Hz | D3D12 multi-ring OK | Working (EAC tested in Dead by Daylight) |
+| **Xbox runtime** | `xgameruntime.dll` / `.so` | — | — | Bundled in both engines |
+
+### Installation (Установка)
+1. Download **`Obelisk-0.7.0-macOS15-arm64.dmg`** from [Releases](https://github.com/ppouwx/Obelisk/releases/latest).
+2. Drag **`Obelisk.app`** into `/Applications`.
+3. Because this community build is ad-hoc signed, if macOS says the app cannot be opened, run once in Terminal:
+   ```bash
+   xattr -cr /Applications/Obelisk.app
+   ```
+4. Launch `Obelisk.app` — Voile (macOS + Linux engines, DXMT, D3DMetal 3.0 & 4.0) is already bundled inside!
+
+---
+
+## Original Upstream README
+
+<div align="center">
   <p>
     <a href="https://getobelisk.app"><b>Website</b></a>
     ·

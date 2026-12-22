@@ -5,7 +5,6 @@
   <h1>Obelisk — macOS 15 Sequoia Port</h1>
   <p>
     Community fork porting <b>Obelisk</b> and its <b>Voile + voile-lkd</b> Linux anti-cheat engine from macOS 26.4+ down to <b>macOS 15.0+ (Sequoia)</b> on Apple Silicon.<br>
-    Порт <b>Obelisk</b> (включая Linux-движок <code>voile-lkd</code> для античитов и Xbox) на <b>macOS 15 Sequoia</b> для Mac на Apple Silicon (включая модели с 8 ГБ RAM).
   </p>
   <p>
     <a href="https://github.com/ppouwx/Obelisk/releases/latest"><b>Download Obelisk.app (macOS 15+)</b></a>

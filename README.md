@@ -43,8 +43,7 @@ Upstream Obelisk/Voile targets macOS 26.4+, and launching `voile-lkd` (`fexdarwi
 - Added **`D3DMetal 3.0`** (GPTK 3.0-3, native macOS 15 compatibility) alongside **`D3DMetal 4.0`** and **`DXMT`** in Launch Settings for both **Wine macOS (Rosetta)** and **Wine Linux (`voile-lkd`)**.
 - Built and bundled a self-contained macOS 15 **Voile** runtime (`Contents/Resources/Voile`) including **Xbox `xgameruntime.dll`/`.so`** in both engines, with upstream macOS 26 auto-updates disabled so the macOS 15 runtime is never overwritten.
 
-### 4. Full Russian Localization (`ru`) + UI Polish
-- Added complete Russian UI translation (**1142 strings** + plural rules + `Flag-ru` asset).
+### 4. UI Polish
 - Hidden raw storefront build version subtitle under the Launch button.
 
 ### 5. Verified Test Matrix on macOS 15.6 (Apple M1)

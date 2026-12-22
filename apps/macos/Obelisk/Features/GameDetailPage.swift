@@ -304,7 +304,7 @@ struct GamePageAction<Model: LibraryStorefront>: View {
 
     var body: some View {
         if let action = installations.selectedAction {
-            GameActionButton(action: action, gameName: game.title, subtitle: subtitle(for: action),
+            GameActionButton(action: action, gameName: game.title, subtitle: nil,
                              buildMenu: buildMenu(for: action))
         }
     }

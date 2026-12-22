@@ -52,7 +52,7 @@ Upstream Obelisk/Voile targets macOS 26.4+, and launching `voile-lkd` (`fexdarwi
 | **Wine Linux (`voile-lkd`)** | Neptune + DXMT / D3DMetal 3.0 / D3DMetal 4.0 | 120 frames @ 60 Hz | D3D12 multi-ring OK | Working (EAC tested in Dead by Daylight) |
 | **Xbox runtime** | `xgameruntime.dll` / `.so` | — | — | Bundled in both engines |
 
-### Installation (Установка)
+### Installation
 1. Download **`Obelisk-0.7.0-macOS15-arm64.dmg`** from [Releases](https://github.com/ppouwx/Obelisk/releases/latest).
 2. Drag **`Obelisk.app`** into `/Applications`.
 3. Because this community build is ad-hoc signed, if macOS says the app cannot be opened, run once in Terminal:

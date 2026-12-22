@@ -158,13 +158,13 @@ PLIST
     # The Intel server starts at the game's first Direct3D call, inside Easy Anti-Cheat's window, and Rosetta
     # translates a new copy then: half a second. Have it translated now; it stops at the unknown option (9 ms once
     # translated).
-    if [ "$2" = d3dmetal ]; then
+    if [ "$2" = d3dmetal ] || [ "$2" = d3dmetal3 ]; then
         "$server" --obelisk-translate </dev/null >/dev/null 2>&1
     fi
     printf '%s\n' "$server"
 }
-if [ "$graphics" = d3dmetal ]; then
-    render=$(render_server "$runtime/graphics/x86_64/libexec/virgl_render_server" d3dmetal) || exit 1
+if [ "$graphics" = d3dmetal ] || [ "$graphics" = d3dmetal3 ]; then
+    render=$(render_server "$runtime/graphics/x86_64/libexec/virgl_render_server" "$graphics") || exit 1
 else
     render=$(render_server "$runtime/graphics/libexec/virgl_render_server" dxmt) || exit 1
 fi
@@ -172,7 +172,7 @@ fi
 "$app/Contents/MacOS/wsd" --dir "$sockets" ${render_percent:+--render-percent "$render_percent"} \
     ${frame_rate:+--frame-rate "$frame_rate"} &
 helpers+=($!)
-if [ "$graphics" = d3dmetal ]; then
+if [ "$graphics" = d3dmetal ] || [ "$graphics" = d3dmetal3 ]; then
     # D3DMetal is an Intel library: the Intel render server runs it under Rosetta. d3dmetal-native loads the
     # runtime's D3DMetal, unmodified, from its absolute path. DMN_RESIDENCY_SET=0: the game's buffers are made
     # resident by each command buffer that uses them instead of being pinned for good in a residency set. ELDEN
@@ -180,9 +180,13 @@ if [ "$graphics" = d3dmetal ]; then
     # pinned memory no longer peaks at 24 GB while it loads, and the frame rate and hitches stay the same.
     server="$runtime/graphics/x86_64"
     d3dmetal="$server/lib/libd3dmetal-native.dylib"
+    d3dmetal_fw="$runtime/../lib/external/D3DMetal.framework"
+    if [ "$graphics" = d3dmetal3 ] && [ -d "$runtime/../lib/external-3.0/D3DMetal.framework" ]; then
+        d3dmetal_fw="$runtime/../lib/external-3.0/D3DMetal.framework"
+    fi
     RENDER_SERVER_EXEC_PATH="$render" NPT_BACKEND=d3dmetal DMN_RESIDENCY_SET=0 \
         NPT_D3D11_LIBRARY_PATH="$d3dmetal" NPT_DXGI_LIBRARY_PATH="$d3dmetal" NPT_D3D12_LIBRARY_PATH="$d3dmetal" \
-        D3DMETAL_FRAMEWORK_PATH="$runtime/../lib/external/D3DMetal.framework" \
+        D3DMETAL_FRAMEWORK_PATH="$d3dmetal_fw" \
         "$server/bin/virgl_test_server" --no-virgl --no-fork --socket-path "$sockets/vtest.sock" &
 else
     dxmt="$runtime/graphics/dxmt-native.framework/Versions/A/dxmt-native"
@@ -209,7 +213,7 @@ for _ in $(seq 1 100); do
     sleep 0.05
 done
 
-export FEXDARWIN_LKD=1 FEXDARWIN_ROOT="$runtime/root" FEXDARWIN_ROOT_RO=1 FEXDARWIN_SUPERVISOR_PID=$$
+export MallocNanoZone=0 FEXDARWIN_LKD=1 FEXDARWIN_ROOT="$runtime/root" FEXDARWIN_ROOT_RO=1 FEXDARWIN_SUPERVISOR_PID=$$
 export FEXDARWIN_BIND="/opt/wine=$runtime/wine:ro;/home/user=$home;/opt/game=$install;/run/obelisk=$sockets_root/$sockets$binds"
 # wineserver writes the registry only when it exits: wait for it inside the guest before the game ends. Started
 # with -p0, it stops Wine's own processes as soon as the game's last process ends, instead of 3 seconds later.

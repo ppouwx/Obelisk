@@ -130,7 +130,7 @@ impl Adapter for LinuxEngine {
     fn architecture(&self, settings: &crate::launch_settings::Settings) -> Architecture {
         match settings.graphics {
             Graphics::Dxmt => Architecture::Arm64,
-            Graphics::D3DMetal => Architecture::Intel,
+            Graphics::D3DMetal | Graphics::D3DMetal3 => Architecture::Intel,
         }
     }
 
@@ -514,6 +514,7 @@ fn guest(
     }
     command
         .env_clear()
+        .env("MallocNanoZone", "0")
         .env("FEXDARWIN_LKD", "1")
         .env("FEXDARWIN_ROOT", config.runtime.join("root"))
         .env("FEXDARWIN_ROOT_RO", "1")
@@ -558,13 +559,34 @@ fn binds(config: &Config, install: Option<&Path>) -> Result<String, Error> {
 /// runs once per runtime and macOS build, through Obelisk's Intel helper in
 /// `helpers`. A failure only leaves the cost to the game.
 fn translate_d3dmetal(config: &Config, helpers: &Path) {
-    if config.settings.graphics != Graphics::D3DMetal {
+    if !config.settings.graphics.is_d3dmetal() {
         return;
     }
     let (Some(system), Some(release)) = (macos_build(), config.runtime.parent()) else {
         return;
     };
-    let record = config.runtime.join(TRANSLATED);
+    let use_v3 = config.settings.graphics == Graphics::D3DMetal3
+        && release.join("lib/external-3.0/D3DMetal.framework").is_dir();
+    let marker_name = if use_v3 {
+        ".obelisk-d3dmetal3-translated"
+    } else {
+        TRANSLATED
+    };
+    // Never write into a bundled .app/Contents/Resources/Voile (preserves code signature and read-only bundles).
+    let record = if config
+        .runtime
+        .to_string_lossy()
+        .contains(".app/Contents/Resources/")
+    {
+        config
+            .prefix
+            .parent()
+            .and_then(Path::parent)
+            .map(|dir| dir.join(marker_name))
+            .unwrap_or_else(|| std::env::temp_dir().join(marker_name))
+    } else {
+        config.runtime.join(marker_name)
+    };
     if fs::read_to_string(&record).is_ok_and(|translated| translated == system) {
         return;
     }
@@ -575,11 +597,16 @@ fn translate_d3dmetal(config: &Config, helpers: &Path) {
         command.arg("--obelisk-translate");
         quietly(command);
     }
+    let framework_dir = if use_v3 {
+        release.join("lib/external-3.0/D3DMetal.framework")
+    } else {
+        release.join("lib/external/D3DMetal.framework")
+    };
     let mut command = Command::new(helpers.join(crate::package::SDK_INTEL));
     command
         .arg("warm-d3dmetal")
         .arg(server.join("lib/libd3dmetal-native.dylib"))
-        .arg(release.join("lib/external/D3DMetal.framework"));
+        .arg(framework_dir);
     if quietly(command) == Some(0) {
         let _ = obelisk_core::write_atomic(&record, system.as_bytes());
     }

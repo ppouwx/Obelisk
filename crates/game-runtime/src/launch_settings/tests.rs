@@ -581,10 +581,10 @@ fn each_engine_has_its_translator_and_each_backend_its_options() {
     assert_eq!(offer(Engine::Rosetta).translator, Translator::Rosetta);
     assert_eq!(offer(Engine::Linux).translator, Translator::Fex);
     for engine in [Engine::Rosetta, Engine::Linux] {
-        for graphics in [Graphics::D3DMetal, Graphics::Dxmt] {
+        for graphics in [Graphics::D3DMetal, Graphics::D3DMetal3, Graphics::Dxmt] {
             let options = offer(engine).graphics(graphics).unwrap().options;
             let expected: &[GraphicsOption] = match (engine, graphics) {
-                (Engine::Rosetta, Graphics::D3DMetal) => {
+                (Engine::Rosetta, Graphics::D3DMetal | Graphics::D3DMetal3) => {
                     &[GraphicsOption::RayTracing, GraphicsOption::FrameCap]
                 }
                 (Engine::Rosetta, Graphics::Dxmt) => &[

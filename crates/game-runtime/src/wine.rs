@@ -70,13 +70,20 @@ pub enum Graphics {
     /// DXMT: Direct3D 10 and 11. On the Linux engine, in Neptune's arm64
     /// render server.
     Dxmt,
-    /// D3DMetal: Direct3D 11 and 12, for 64-bit programs only, so 32-bit
+    /// D3DMetal 4.0: Direct3D 11 and 12, for 64-bit programs only, so 32-bit
     /// games on Rosetta's Wine render through DXMT. On the Linux engine, in
     /// Neptune's Intel render server under Rosetta.
     D3DMetal,
+    /// D3DMetal 3.0 (GPTK 3.0): macOS 15 Sequoia native-compatible Direct3D 11 and 12.
+    D3DMetal3,
 }
 
 impl Graphics {
+    /// Whether this backend renders through Apple's D3DMetal (any version).
+    pub fn is_d3dmetal(self) -> bool {
+        matches!(self, Self::D3DMetal | Self::D3DMetal3)
+    }
+
     /// What renders on `engine` when neither the game's profile nor its
     /// player picks another backend.
     pub fn default_on(engine: Engine) -> Self {
@@ -100,6 +107,7 @@ impl Graphics {
     pub fn name(self) -> &'static str {
         match self {
             Self::D3DMetal => "d3dmetal",
+            Self::D3DMetal3 => "d3dmetal3",
             Self::Dxmt => "dxmt",
         }
     }

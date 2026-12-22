@@ -99,6 +99,7 @@ pub enum LaunchEngine {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum LaunchGraphics {
     D3dMetal,
+    D3dMetal3,
     Dxmt,
 }
 
@@ -275,6 +276,7 @@ impl From<Graphics> for LaunchGraphics {
     fn from(graphics: Graphics) -> Self {
         match graphics {
             Graphics::D3DMetal => Self::D3dMetal,
+            Graphics::D3DMetal3 => Self::D3dMetal3,
             Graphics::Dxmt => Self::Dxmt,
         }
     }
@@ -284,6 +286,7 @@ impl From<LaunchGraphics> for Graphics {
     fn from(graphics: LaunchGraphics) -> Self {
         match graphics {
             LaunchGraphics::D3dMetal => Self::D3DMetal,
+            LaunchGraphics::D3dMetal3 => Self::D3DMetal3,
             LaunchGraphics::Dxmt => Self::Dxmt,
         }
     }
@@ -401,7 +404,12 @@ mod tests {
         assert!(dxmt.metalfx_spatial);
         assert!(dxmt.choices.metalfx_spatial);
         assert_eq!(
-            dxmt.engines[0].graphics[1].options,
+            dxmt.engines[0]
+                .graphics
+                .iter()
+                .find(|offer| offer.graphics == LaunchGraphics::Dxmt)
+                .unwrap()
+                .options,
             [
                 LaunchGraphicsOption::MetalFxSpatial,
                 LaunchGraphicsOption::LowLatency,

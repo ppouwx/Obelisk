@@ -113,10 +113,21 @@ pub fn runtime(root: &Path) -> Option<PathBuf> {
     newest(root, &Offer::read(root)).map(|(_, runtime)| runtime)
 }
 
-/// The runtime install-dev.sh put in `root`, when there is one.
+/// The runtime install-dev.sh put in `root`, or bundled inside Obelisk.app/Contents/Resources/Voile.
 fn development(root: &Path) -> Option<PathBuf> {
     let development = root.join(DEVELOPMENT);
-    has_wine(&development).then_some(development)
+    if has_wine(&development) {
+        return Some(development);
+    }
+    bundled_in_app().filter(|path| has_wine(path))
+}
+
+/// The Voile runtime bundled inside Obelisk.app/Contents/Resources/Voile, if present.
+fn bundled_in_app() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let contents = exe.parent()?.parent()?;
+    let bundled = contents.join("Resources/Voile");
+    bundled.is_dir().then_some(bundled)
 }
 
 fn has_wine(runtime: &Path) -> bool {
@@ -129,12 +140,18 @@ fn holds(runtime: &Path, release: &str) -> bool {
     has_wine(runtime) && version(runtime).as_deref() == Some(release)
 }
 
-/// The engine in the development runtime when built, else the one in
-/// the selected release. Never mix components of two releases.
+/// The engine in the development runtime when built, else in the bundled app
+/// runtime, else the one in the selected release. Never mix components of two releases.
 fn bundled(root: &Path, folder: &str, present: fn(&Path) -> bool) -> Option<PathBuf> {
     let development = root.join(DEVELOPMENT).join(folder);
     if present(&development) {
         return Some(development);
+    }
+    if let Some(app_voile) = bundled_in_app() {
+        let engine = app_voile.join(folder);
+        if present(&engine) {
+            return Some(engine);
+        }
     }
     let engine = newest(root, &Offer::read(root))?.1.join(folder);
     present(&engine).then_some(engine)

@@ -47,6 +47,7 @@ struct RatingOptions: Codable, Equatable {
         switch graphics {
         case "dxmt": .dxmt
         case "d3dmetal": .d3dMetal
+        case "d3dmetal3": .d3dMetal3
         default: nil
         }
     }

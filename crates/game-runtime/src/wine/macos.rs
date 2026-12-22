@@ -23,8 +23,10 @@ const MONO: &str = "obelisk-mono";
 /// The runtime's graphics backends whose DLLs the prefix holds placeholders
 /// for, by folder name.
 const BACKENDS: &str = "obelisk-graphics";
-/// D3DMetal's DLLs in a runtime, beside Wine's own.
+/// D3DMetal 4.0's DLLs in a runtime, beside Wine's own.
 const D3DMETAL_DLLS: &str = "lib/d3dmetal";
+/// D3DMetal 3.0's DLLs in a runtime, beside Wine's own.
+const D3DMETAL3_DLLS: &str = "lib/d3dmetal-3.0";
 /// DXMT's DLLs in a runtime, beside Wine's own.
 const DXMT_DLLS: &str = "lib/dxmt";
 /// Wine's own DLLs in a runtime.
@@ -45,8 +47,10 @@ const fn system_folders(engine: Engine) -> [(&'static str, &'static str); 2] {
 /// How much of a launch's log is searched for a DLL it did not find: Wine
 /// stops a program for one as the program starts.
 const LOADER_LOG_BYTES: u64 = 1024 * 1024;
-/// D3DMetal's library, which its unix libraries load.
+/// D3DMetal 4.0's library, which its unix libraries load.
 const D3DMETAL_FRAMEWORK: &str = "lib/external/D3DMetal.framework/D3DMetal";
+/// D3DMetal 3.0's library, which its unix libraries load.
+const D3DMETAL3_FRAMEWORK: &str = "lib/external-3.0/D3DMetal.framework/D3DMetal";
 /// The registry GStreamer keeps of the runtime's plugins.
 const GSTREAMER_REGISTRY: &str = "obelisk-gstreamer-registry.bin";
 /// Success, "a newer version is already installed" and "restart required".
@@ -469,15 +473,31 @@ fn installed(config: &Config) -> bool {
 /// Released runtimes carry D3DMetal. When one does, CrossOver's Wine
 /// preloads libd3dshared for D3DMetal's DLLs.
 fn d3dmetal(config: &Config) -> Option<PathBuf> {
+    if config.settings.graphics == Graphics::D3DMetal3 {
+        let library3 = config.runtime.join("lib/external-3.0/libd3dshared.dylib");
+        if library3.is_file() {
+            return Some(library3);
+        }
+    }
     let library = config.runtime.join("lib/external/libd3dshared.dylib");
     library.is_file().then_some(library)
+}
+
+fn d3dmetal_framework(config: &Config) -> PathBuf {
+    if config.settings.graphics == Graphics::D3DMetal3 {
+        let fw3 = config.runtime.join(D3DMETAL3_FRAMEWORK);
+        if fw3.is_file() {
+            return fw3;
+        }
+    }
+    config.runtime.join(D3DMETAL_FRAMEWORK)
 }
 
 /// The runtime's graphics backends, D3DMetal's DLLs then DXMT's, each in
 /// its own folder beside Wine's. A runtime from before them has D3DMetal's
 /// DLLs over Wine's own, and none.
 fn backends(config: &Config) -> Vec<PathBuf> {
-    dll_folders(config, &[D3DMETAL_DLLS, DXMT_DLLS])
+    dll_folders(config, &[D3DMETAL_DLLS, D3DMETAL3_DLLS, DXMT_DLLS])
 }
 
 /// The folders Wine searches before its own for the game's DLLs: its
@@ -489,7 +509,14 @@ fn graphics_folders(config: &Config) -> Vec<PathBuf> {
         return Vec::new();
     }
     match config.settings.graphics {
-        Graphics::D3DMetal => backends(config),
+        Graphics::D3DMetal => dll_folders(config, &[D3DMETAL_DLLS, DXMT_DLLS]),
+        Graphics::D3DMetal3 => {
+            if config.runtime.join(D3DMETAL3_DLLS).is_dir() {
+                dll_folders(config, &[D3DMETAL3_DLLS, DXMT_DLLS])
+            } else {
+                dll_folders(config, &[D3DMETAL_DLLS, DXMT_DLLS])
+            }
+        }
         Graphics::Dxmt => dll_folders(config, &[DXMT_DLLS]),
     }
 }
@@ -510,11 +537,10 @@ fn active_graphics(config: &Config) -> Option<&'static str> {
     if config.settings.compatibility {
         return None;
     }
-    let carried = match config.settings.graphics {
-        Graphics::D3DMetal => d3dmetal(config).is_some(),
-        Graphics::Dxmt => config.runtime.join(DXMT_DLLS).is_dir(),
-    };
-    carried.then_some(config.settings.graphics.name())
+    match config.settings.graphics {
+        Graphics::D3DMetal | Graphics::D3DMetal3 => d3dmetal(config).is_some().then_some("d3dmetal"),
+        Graphics::Dxmt => config.runtime.join(DXMT_DLLS).is_dir().then_some("dxmt"),
+    }
 }
 
 /// The GStreamer plugins the runtime carries, which decode games' videos and
@@ -619,7 +645,7 @@ fn environment(config: &Config) -> HashMap<String, String> {
     }
     // Outside Apple's own layout, D3DMetal's unix libraries do not find their
     // framework by themselves.
-    let framework = config.runtime.join(D3DMETAL_FRAMEWORK);
+    let framework = d3dmetal_framework(config);
     if framework.is_file() {
         environment.insert(
             "D3DMETAL_FRAMEWORK_PATH".into(),
@@ -635,7 +661,7 @@ fn environment(config: &Config) -> HashMap<String, String> {
     if config.settings.compatibility {
         // wined3d renders through OpenGL, as for Direct3D 9 games.
         environment.insert("WINE_D3D_CONFIG".into(), "renderer=gl".into());
-    } else if config.settings.graphics == Graphics::D3DMetal && !config.settings.options.ray_tracing
+    } else if config.settings.graphics.is_d3dmetal() && !config.settings.options.ray_tracing
     {
         // Direct3D 12 offers DirectX Raytracing unless D3DMetal is told not to.
         environment.insert("D3DM_SUPPORT_DXR".into(), "0".into());

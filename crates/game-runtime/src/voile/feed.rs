@@ -13,9 +13,11 @@ use serde::Deserialize;
 use std::{fs, io, path::Path};
 
 /// The feed, and its signature beside it with `.sig` added.
+#[allow(dead_code)]
 const URL: &str = "https://raw.githubusercontent.com/Zagrios/Voile/main/voile-feed.json";
 /// The public key the feed is signed with, made by Voile's
 /// scripts/feed-key.sh: the base64 of its 32 bytes.
+#[allow(dead_code)]
 const KEY: &str = "ZUQNaLpt7otj1aDIN1adX8VxRSGoidNqCUbILs431oE=";
 /// The feed's format this Obelisk reads. Another one is a feed it ignores.
 const FORMAT: u32 = 1;
@@ -62,24 +64,13 @@ pub(super) fn offered(root: &Path) -> Vec<Offered> {
         .unwrap_or_default()
 }
 
-/// Reads the feed again and keeps it in `root` once its signature holds.
-/// Without the network, or with a feed it cannot check, the last one stays.
-pub(crate) async fn refresh(root: &Path) {
-    let signature = format!("{URL}.sig");
-    let (feed, signature) = tokio::join!(
-        crate::remote::fetched(URL),
-        crate::remote::fetched(&signature)
-    );
-    if let (Some(feed), Some(signature)) = (feed, signature)
-        && signed(&feed, &signature, KEY)
-        && releases(&feed).is_some()
-    {
-        let _ = crate::remote::keep(&root.join(KEPT), &feed);
-    }
-}
+/// Disabled on the macOS 15 Sequoia fork so upstream macOS 26.4+ Voile releases
+/// never overwrite the locally built macOS 15 runtime.
+pub(crate) async fn refresh(_root: &Path) {}
 
 /// Whether `signature`, the base64 of an Ed25519 signature, signs `feed`
 /// with `key`.
+#[allow(dead_code)]
 fn signed(feed: &[u8], signature: &[u8], key: &str) -> bool {
     let base64 = base64::engine::general_purpose::STANDARD;
     let (Ok(key), Ok(signature)) = (base64.decode(key), base64.decode(signature.trim_ascii()))

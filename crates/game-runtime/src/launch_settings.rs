@@ -524,6 +524,10 @@ pub const ENGINES: [EngineOffer; 3] = [
                 options: &[GraphicsOption::RayTracing, GraphicsOption::FrameCap],
             },
             GraphicsOffer {
+                graphics: Graphics::D3DMetal3,
+                options: &[GraphicsOption::RayTracing, GraphicsOption::FrameCap],
+            },
+            GraphicsOffer {
                 graphics: Graphics::Dxmt,
                 options: &[
                     GraphicsOption::MetalFxSpatial,
@@ -547,6 +551,10 @@ pub const ENGINES: [EngineOffer; 3] = [
             },
             GraphicsOffer {
                 graphics: Graphics::D3DMetal,
+                options: &[GraphicsOption::LowLatency, GraphicsOption::FrameCap],
+            },
+            GraphicsOffer {
+                graphics: Graphics::D3DMetal3,
                 options: &[GraphicsOption::LowLatency, GraphicsOption::FrameCap],
             },
         ],
